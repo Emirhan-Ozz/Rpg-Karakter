@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPG Karakter Oluşturucu</title>
+<style>
+  :root {
+    --bg: #14161c; --panel: #1e212a; --panel2: #262a35; --line: #343947;
+    --text: #e8e6e1; --muted: #9a9fad; --gold: #d9a441;
+    --savasci: #d0563b; --buyucu: #7b6cf0; --okcu: #3fae6a;
+    --can: #d0563b; --sal: #e0a03a; --sav: #4b8fe0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 22px 32px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 14px; }
+  header h1 { margin: 0; font-size: 24px; color: var(--gold); letter-spacing: .5px; }
+  header span { color: var(--muted); font-size: 14px; }
+  main { display: grid; grid-template-columns: 380px 1fr; gap: 24px; padding: 24px 32px; align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  h2 { margin: 0 0 16px; font-size: 17px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  input[type=text] { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--text); font-size: 15px; }
+  input[type=text]:focus { outline: 2px solid var(--gold); border-color: transparent; }
+  .siniflar { display: grid; gap: 8px; }
+  .sinif { margin: 0; display: flex; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line);
+    border-radius: 8px; background: var(--panel2); cursor: pointer; }
+  .sinif input { display: none; }
+  .sinif .ikon { font-size: 22px; width: 28px; text-align: center; }
+  .sinif b { display: block; font-size: 14px; }
+  .sinif small { color: var(--muted); font-size: 12px; }
+  .sinif:has(input:checked) { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+  .seviye-satir { display: flex; align-items: center; gap: 12px; }
+  .seviye-satir input { flex: 1; accent-color: var(--gold); }
+  .seviye-deger { min-width: 34px; text-align: center; font-weight: 700; color: var(--gold); font-size: 18px; }
+  button { cursor: pointer; font: inherit; }
+  .birincil { width: 100%; margin-top: 18px; padding: 11px; border: 0; border-radius: 8px;
+    background: var(--gold); color: #1a1408; font-weight: 700; font-size: 15px; }
+  .birincil:hover { filter: brightness(1.08); }
+  .not { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .mesaj { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; display: none; }
+  .mesaj.hata { display: block; background: #3a1d1d; border: 1px solid #7a3434; color: #f3b4b4; }
+  .mesaj.basari { display: block; background: #1b3324; border: 1px solid #2f6b45; color: #a9e2bd; }
+  .liste-ust { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+  .filtre { display: flex; gap: 6px; }
+  .filtre button { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font-size: 13px; }
+  .filtre button.aktif { background: var(--gold); color: #1a1408; border-color: var(--gold); }
+  .kartlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .kart { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; border-top: 4px solid var(--renk); }
+  .kart-ust { display: flex; justify-content: space-between; align-items: start; }
+  .kart h3 { margin: 0; font-size: 17px; }
+  .rozet { font-size: 12px; color: var(--renk); font-weight: 600; }
+  .sil { background: none; border: 0; color: var(--muted); font-size: 18px; line-height: 1; padding: 2px 4px; }
+  .sil:hover { color: #f07a7a; }
+  .stat { display: grid; grid-template-columns: 62px 1fr 34px; align-items: center; gap: 8px; font-size: 13px; margin-top: 8px; }
+  .stat span:first-child { color: var(--muted); }
+  .bar { height: 8px; background: #11131a; border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 4px; }
+  .stat b { text-align: right; }
+  .guc { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .guc b { color: var(--gold); font-size: 15px; }
+  .bos { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 40px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚔️ RPG Karakter Oluşturucu</h1>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Yeni Karakter</h2>
+    <form id="form" novalidate>
+      <label for="ad">Karakter adı</label>
+      <input type="text" id="ad" placeholder="ör. Emirhan" autocomplete="off">
+
+      <label>Sınıf</label>
+      <div class="siniflar" id="siniflar"></div>
+
+      <label for="seviye">Seviye</label>
+      <div class="seviye-satir">
+        <input type="range" id="seviye" min="1" max="10" value="1">
+        <span class="seviye-deger" id="seviyeDeger">1</span>
+      </div>
+
+      <button class="birincil" type="submit">Karakteri Oluştur</button>
+      <p class="not">Can, saldırı ve savunma değerleri sunucuda, sınıfa ve seviyeye göre hesaplanır.</p>
+      <div class="mesaj" id="mesaj"></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="liste-ust">
+      <h2 style="margin:0">Kayıtlı Karakterler <span id="sayi" style="color:var(--muted);font-weight:400"></span></h2>
+      <div class="filtre" id="filtre"></div>
+    </div>
+    <div class="kartlar" id="kartlar"></div>
+  </section>
+</main>
+
+<script>
+const IKON = { SAVASCI: "⚔️", BUYUCU: "🔮", OKCU: "🏹" };
+const RENK = { SAVASCI: "var(--savasci)", BUYUCU: "var(--buyucu)", OKCU: "var(--okcu)" };
+const MAX = { can: 260, saldiri: 70, savunma: 40 };
+let aktifFiltre = "";
+
+const $ = id => document.getElementById(id);
+
+function mesajGoster(metin, tur) {
+  const m = $("mesaj");
+  m.className = "mesaj " + tur;
+  m.innerHTML = metin;
+}
+
+async function siniflariYukle() {
+  const siniflar = await (await fetch("/api/siniflar")).json();
+  $("siniflar").innerHTML = siniflar.map(s => `
+    <label class="sinif">
+      <input type="radio" name="sinif" value="${s.kod}">
+      <span class="ikon">${IKON[s.kod]}</span>
+      <span><b>${s.ad}</b><small>${s.aciklama}</small></span>
+    </label>`).join("");
+
+  const butonlar = [{ kod: "", ad: "Tümü" }, ...siniflar];
+  $("filtre").innerHTML = butonlar.map(s =>
+    `<button type="button" data-kod="${s.kod}" class="${s.kod === aktifFiltre ? "aktif" : ""}">${s.ad}</button>`).join("");
+  $("filtre").querySelectorAll("button").forEach(b => b.onclick = () => {
+    aktifFiltre = b.dataset.kod;
+    $("filtre").querySelectorAll("button").forEach(x => x.classList.toggle("aktif", x === b));
+    karakterleriYukle();
+  });
+}
+
+function statSatiri(ad, deger, max, renk) {
+  const yuzde = Math.min(100, Math.round(deger / max * 100));
+  return `<div class="stat"><span>${ad}</span><div class="bar"><i style="width:${yuzde}%;background:${renk}"></i></div><b>${deger}</b></div>`;
+}
+
+function guvenli(metin) {
+  return metin.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function karakterleriYukle() {
+  const url = "/api/karakterler" + (aktifFiltre ? "?sinif=" + aktifFiltre : "");
+  const liste = await (await fetch(url)).json();
+  $("sayi").textContent = "(" + liste.length + ")";
+  if (liste.length === 0) {
+    $("kartlar").innerHTML = `<div class="bos">Henüz karakter yok. Soldaki formdan ilk karakterini oluştur!</div>`;
+    return;
+  }
+  $("kartlar").innerHTML = liste.map(k => `
+    <div class="kart" style="--renk:${RENK[k.sinif]}">
+      <div class="kart-ust">
+        <div><h3>${IKON[k.sinif]} ${guvenli(k.ad)}</h3>
+          <span class="rozet">${k.sinifAdi} · Seviye ${k.seviye}</span></div>
+        <button class="sil" title="Sil" onclick="sil(${k.id})">✕</button>
+      </div>
+      ${statSatiri("Can", k.can, MAX.can, "var(--can)")}
+      ${statSatiri("Saldırı", k.saldiri, MAX.saldiri, "var(--sal)")}
+      ${statSatiri("Savunma", k.savunma, MAX.savunma, "var(--sav)")}
+      <div class="guc"><span>Güç puanı</span><b>${k.gucPuani}</b></div>
+    </div>`).join("");
+}
+
+async function sil(id) {
+  if (!confirm("Bu karakter silinsin mi?")) return;
+  await fetch("/api/karakterler/" + id, { method: "DELETE" });
+  karakterleriYukle();
+}
+
+$("seviye").oninput = e => $("seviyeDeger").textContent = e.target.value;
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const secili = document.querySelector("input[name=sinif]:checked");
+  const istek = { ad: $("ad").value, sinif: secili ? secili.value : null, seviye: Number($("seviye").value) };
+
+  const cevap = await fetch("/api/karakterler", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(istek)
+  });
+  const veri = await cevap.json();
+
+  if (cevap.ok) {
+    mesajGoster(`<b>${guvenli(veri.ad)}</b> oluşturuldu! Güç puanı: <b>${veri.gucPuani}</b>`, "basari");
+    $("form").reset();
+    $("seviyeDeger").textContent = "1";
+    karakterleriYukle();
+  } else {
+    const detay = veri.detaylar ? "<br>• " + veri.detaylar.map(guvenli).join("<br>• ") : "";
+    mesajGoster(guvenli(veri.hata) + detay, "hata");
+  }
+};
+
+siniflariYukle().then(karakterleriYukle);
+</script>
+</body>
+</html>
