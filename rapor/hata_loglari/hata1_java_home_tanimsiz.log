@@ -1,0 +1,8 @@
+﻿.\mvnw.cmd : The JAVA_HOME environment variable is not defined correctly, 
+At line:1 char:329
++ ... g-karakter; .\mvnw.cmd -B dependency:go-offline compile *> ..\..\mvn_ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (The JAVA_HOME e...ned correctly, :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+this environment variable is needed to run this program. 
